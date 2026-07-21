@@ -15,6 +15,13 @@ def _parse_timestamp(raw: dict) -> datetime | None:
     return datetime.fromisoformat(block_timestamp.replace("Z", "+00:00"))
 
 
+def _normalize_token_id(raw: dict) -> str | None:
+    raw_token_id = raw.get("tokenId") or raw.get("erc721TokenId")
+    if not raw_token_id:
+        return None
+    return str(int(raw_token_id, 16))
+
+
 def _normalize_transfer(raw: dict) -> TokenTransfer:
     return TokenTransfer(
         tx_hash=raw["hash"],
@@ -24,7 +31,7 @@ def _normalize_transfer(raw: dict) -> TokenTransfer:
         category=TransferCategory(raw["category"]),
         asset=raw.get("asset"),
         contract_address=(raw.get("rawContract") or {}).get("address"),
-        token_id=raw.get("tokenId") or raw.get("erc721TokenId"),
+        token_id=_normalize_token_id(raw),
         value=raw.get("value"),
     )
 
